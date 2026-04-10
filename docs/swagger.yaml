@@ -50,6 +50,31 @@ definitions:
     - name
     - password
     type: object
+  forms.TaskForm:
+    properties:
+      description:
+        minLength: 10
+        type: string
+      title:
+        maxLength: 255
+        minLength: 3
+        type: string
+    required:
+    - description
+    - title
+    type: object
+  forms.TaskStatusForm:
+    properties:
+      status:
+        enum:
+        - pending
+        - in_progress
+        - completed
+        - cancelled
+        type: string
+    required:
+    - status
+    type: object
   forms.Token:
     properties:
       refresh_token:
@@ -110,6 +135,23 @@ definitions:
       meta:
         $ref: '#/definitions/models.Meta'
     type: object
+  models.Task:
+    properties:
+      created_at:
+        type: integer
+      description:
+        type: string
+      id:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: integer
+      user_id:
+        type: integer
+    type: object
   models.Token:
     properties:
       access_token:
@@ -168,7 +210,7 @@ paths:
       - application/json
       description: Create Article example
       parameters:
-      - description: Article
+      - description: Article data
         in: body
         name: article
         required: true
@@ -181,10 +223,12 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/forms.ArticleResponse'
-        "406":
-          description: Not Acceptable
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/forms.ArticleResponse'
+      security:
+      - BearerAuth: []
       summary: Create Article example
       tags:
       - Article
@@ -193,6 +237,12 @@ paths:
       consumes:
       - application/json
       description: Delete Article example
+      parameters:
+      - description: Article ID
+        in: path
+        name: id
+        required: true
+        type: integer
       produces:
       - application/json
       responses:
@@ -200,21 +250,29 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.OneArticleResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/forms.ArticleResponse'
         "404":
           description: Not Found
           schema:
             $ref: '#/definitions/forms.ArticleResponse'
-        "406":
-          description: Not Acceptable
-          schema:
-            $ref: '#/definitions/forms.ArticleResponse'
+      security:
+      - BearerAuth: []
       summary: Delete Article example
       tags:
       - Article
     get:
       consumes:
       - application/json
-      description: One All Article example
+      description: Get one article by ID
+      parameters:
+      - description: Article ID
+        in: path
+        name: id
+        required: true
+        type: integer
       produces:
       - application/json
       responses:
@@ -222,10 +280,16 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.OneArticleResponse'
-        "406":
-          description: Not Acceptable
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/forms.ArticleResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/forms.ArticleResponse'
+      security:
+      - BearerAuth: []
       summary: Get One Article example
       tags:
       - Article
@@ -234,7 +298,12 @@ paths:
       - application/json
       description: Update Article example
       parameters:
-      - description: Article
+      - description: Article ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Article data
         in: body
         name: article
         required: true
@@ -247,10 +316,16 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.ArticleResponse'
-        "406":
-          description: Not Acceptable
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/forms.ArticleResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/forms.ArticleResponse'
+      security:
+      - BearerAuth: []
       summary: Update Article example
       tags:
       - Article
@@ -266,10 +341,12 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.AllArticleResponse'
-        "406":
-          description: Not Acceptable
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/forms.ArticleResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Articles example
       tags:
       - Article
@@ -303,13 +380,182 @@ paths:
       summary: Download Invoice as PDF
       tags:
       - Invoice
+  /task:
+    post:
+      consumes:
+      - application/json
+      description: Create a new task for the authenticated user
+      parameters:
+      - description: Task data
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/forms.TaskForm'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Task'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new task
+      tags:
+      - Task
+  /task/{id}:
+    delete:
+      description: Delete a task by ID
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a task
+      tags:
+      - Task
+    get:
+      description: Get a single task by ID
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Task'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
+      summary: Get one task
+      tags:
+      - Task
+    put:
+      consumes:
+      - application/json
+      description: Update task title and description
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Task data
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/forms.TaskForm'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Task'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a task
+      tags:
+      - Task
+  /task/{id}/status:
+    put:
+      consumes:
+      - application/json
+      description: Update task status (pending, in_progress, completed, cancelled)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: New status
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/forms.TaskStatusForm'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Task'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
+      summary: Update task status
+      tags:
+      - Task
+  /tasks:
+    get:
+      description: Get all tasks for the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Task'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
+      summary: Get all tasks
+      tags:
+      - Task
   /token/refresh:
     post:
       consumes:
       - application/json
       description: Refresh Token example
       parameters:
-      - description: Auth
+      - description: Refresh token credentials
         in: body
         name: auth
         required: true
@@ -322,8 +568,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.AuthResponse'
-        "406":
-          description: Not Acceptable
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/models.MessageResponse'
       summary: Refresh Token example
@@ -335,9 +581,9 @@ paths:
       - application/json
       description: Login User example
       parameters:
-      - description: User
+      - description: User login credentials
         in: body
-        name: article
+        name: user
         required: true
         schema:
           $ref: '#/definitions/forms.LoginForm'
@@ -367,10 +613,12 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/models.MessageResponse'
-        "406":
-          description: Not Acceptable
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/models.MessageResponse'
+      security:
+      - BearerAuth: []
       summary: Logout User example
       tags:
       - User
@@ -380,9 +628,9 @@ paths:
       - application/json
       description: Register User example
       parameters:
-      - description: User
+      - description: User registration data
         in: body
-        name: article
+        name: user
         required: true
         schema:
           $ref: '#/definitions/forms.RegisterForm'

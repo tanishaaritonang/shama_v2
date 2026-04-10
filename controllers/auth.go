@@ -24,9 +24,9 @@ var authModel = new(models.AuthModel)
 // @Tags Auth
 // @Accept json
 // @Produce json
-// @Param auth body forms.Token true "Auth"
+// @Param auth body forms.Token true "Refresh token credentials"
 // @Success 	 200  {object}  models.AuthResponse
-// @Failure      406  {object}  models.MessageResponse
+// @Failure      401  {object}  models.MessageResponse
 // @Router /token/refresh [POST]
 func (ctl AuthController) Refresh(c *gin.Context) {
 	var tokenForm forms.Token

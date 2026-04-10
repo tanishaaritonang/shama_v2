@@ -23,9 +23,10 @@ var articleModel = new(models.ArticleModel)
 // @Tags Article
 // @Accept json
 // @Produce json
-// @Param article body forms.CreateArticleForm true "Article"
-// @Success 	 200  {object}  forms.ArticleResponse
-// @Failure      406  {object}  forms.ArticleResponse
+// @Param article body forms.CreateArticleForm true "Article data"
+// @Security BearerAuth
+// @Success      200  {object}  forms.ArticleResponse
+// @Failure      401  {object}  forms.ArticleResponse
 // @Router /article [post]
 func (ctrl ArticleController) Create(c *gin.Context) {
 	userID := getUserID(c)
@@ -54,8 +55,9 @@ func (ctrl ArticleController) Create(c *gin.Context) {
 // @Tags Article
 // @Accept json
 // @Produce json
+// @Security BearerAuth
 // @Success 	 200  {object}  models.AllArticleResponse
-// @Failure      406  {object}  forms.ArticleResponse
+// @Failure      401  {object}  forms.ArticleResponse
 // @Router /articles [GET]
 func (ctrl ArticleController) All(c *gin.Context) {
 	userID := getUserID(c)
@@ -72,12 +74,15 @@ func (ctrl ArticleController) All(c *gin.Context) {
 // Get One Article godoc
 // @Summary Get One Article example
 // @Schemes
-// @Description One All Article example
+// @Description Get one article by ID
 // @Tags Article
 // @Accept json
 // @Produce json
+// @Param id path integer true "Article ID"
+// @Security BearerAuth
 // @Success 	 200  {object}  models.OneArticleResponse
-// @Failure      406  {object}  forms.ArticleResponse
+// @Failure      401  {object}  forms.ArticleResponse
+// @Failure      404  {object}  forms.ArticleResponse
 // @Router /article/{id} [GET]
 func (ctrl ArticleController) One(c *gin.Context) {
 	userID := getUserID(c)
@@ -106,9 +111,12 @@ func (ctrl ArticleController) One(c *gin.Context) {
 // @Tags Article
 // @Accept json
 // @Produce json
-// @Param article body forms.CreateArticleForm true "Article"
+// @Param id path integer true "Article ID"
+// @Param article body forms.CreateArticleForm true "Article data"
+// @Security BearerAuth
 // @Success 	 200  {object}  models.ArticleResponse
-// @Failure      406  {object}  forms.ArticleResponse
+// @Failure      401  {object}  forms.ArticleResponse
+// @Failure      404  {object}  forms.ArticleResponse
 // @Router /article/{id} [PUT]
 func (ctrl ArticleController) Update(c *gin.Context) {
 	userID := getUserID(c)
@@ -145,9 +153,11 @@ func (ctrl ArticleController) Update(c *gin.Context) {
 // @Tags Article
 // @Accept json
 // @Produce json
+// @Param id path integer true "Article ID"
+// @Security BearerAuth
 // @Success 	 200  {object}  models.OneArticleResponse
-// @Success 	 404  {object}  forms.ArticleResponse
-// @Failure      406  {object}  forms.ArticleResponse
+// @Failure      401  {object}  forms.ArticleResponse
+// @Failure      404  {object}  forms.ArticleResponse
 // @Router /article/{id} [DELETE]
 func (ctrl ArticleController) Delete(c *gin.Context) {
 	userID := getUserID(c)

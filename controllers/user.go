@@ -26,7 +26,7 @@ func getUserID(c *gin.Context) (userID int64) {
 // @Tags User
 // @Accept json
 // @Produce json
-// @Param article body forms.LoginForm true "User"
+// @Param user body forms.LoginForm true "User login credentials"
 // @Success 	 200  {object}  models.UserLoginResponse
 // @Failure      406  {object}  models.MessageResponse
 // @Router /user/login [post]
@@ -55,7 +55,7 @@ func (ctrl UserController) Login(c *gin.Context) {
 // @Tags User
 // @Accept json
 // @Produce json
-// @Param article body forms.RegisterForm true "User"
+// @Param user body forms.RegisterForm true "User registration data"
 // @Success 	 200  {object}  models.UserLoginResponse
 // @Failure      406  {object}  models.MessageResponse
 // @Router /user/register [post]
@@ -84,8 +84,9 @@ func (ctrl UserController) Register(c *gin.Context) {
 // @Tags User
 // @Accept json
 // @Produce json
+// @Security BearerAuth
 // @Success 	 200  {object}  models.MessageResponse
-// @Failure      406  {object}  models.MessageResponse
+// @Failure      401  {object}  models.MessageResponse
 // @Router /user/logout [GET]
 func (ctrl UserController) Logout(c *gin.Context) {
 	au, err := authModel.ExtractTokenMetadata(c.Request)

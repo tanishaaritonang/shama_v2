@@ -86,6 +86,16 @@ func main() {
 		v1.PUT("/article/:id", middleware.TokenAuth(), article.Update)
 		v1.DELETE("/article/:id", middleware.TokenAuth(), article.Delete)
 
+		/*** START Task ***/
+		task := new(controllers.TaskController)
+
+		v1.POST("/task", middleware.TokenAuth(), task.Create)
+		v1.GET("/tasks", middleware.TokenAuth(), task.All)
+		v1.GET("/task/:id", middleware.TokenAuth(), task.One)
+		v1.PUT("/task/:id", middleware.TokenAuth(), task.Update)
+		v1.DELETE("/task/:id", middleware.TokenAuth(), task.Delete)
+		v1.PUT("/task/:id/status", middleware.TokenAuth(), task.UpdateStatus)
+
 		/*** START Invoice ***/
 		inv := new(invoice.InvoiceController)
 
